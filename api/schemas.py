@@ -40,6 +40,7 @@ class CandidateInput(BaseModel):
     education: Optional[List[EducationItem]] = []
     languages: Optional[List[LanguageItem]] = []
     additional_info: Optional[str] = ""
+    relevant_examples: Optional[str] = ""
     job_description: str = Field(..., description="Full text of the target job ad")
     include_simple_version: Optional[bool] = False
     want_pdf: Optional[bool] = False
