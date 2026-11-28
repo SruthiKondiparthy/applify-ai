@@ -189,7 +189,8 @@ JOB_DESCRIPTION:
 """
     try:
         result = ai.ask_for_json(prompt)
-        result.setdefault("candidate_questions", [])
+        if not isinstance(result.get("candidate_questions"), list):
+            result["candidate_questions"] = []
         result["generated_at"] = datetime.utcnow().isoformat() + "Z"
         return result
     except Exception:
