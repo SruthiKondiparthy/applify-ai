@@ -188,6 +188,7 @@ export default function ResumeForm() {
         />
         {sections.experience && (
           <div className="space-y-4">
+            <p className="text-sm text-slate-300">Paid work experience is optional. Leave this section empty if you have none; add internships, placements or volunteering only if they are relevant.</p>
             {(formData.experience || []).map((exp, index) => (
               <div key={index} className="border border-slate-600 rounded-lg p-4 relative">
                 <button
@@ -406,11 +407,11 @@ export default function ResumeForm() {
               />
             </div>
             <div className="md:col-span-2">
-              <label className={labelClass}>Additional Information</label>
+              <label className={labelClass}>Projects, Training & Other Relevant Information (optional)</label>
               <textarea
                 className={inputClass}
                 rows={2}
-                placeholder="Driving license, publications, references..."
+                placeholder="Projects, internships, volunteering, courses, certificates, driving licence or other relevant facts. Include dates and what you did where possible."
                 value={formData.additional_info || ''}
                 onChange={(e) => setFormData({ additional_info: e.target.value })}
               />
