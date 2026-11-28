@@ -72,6 +72,7 @@ export interface JDRequirementsResponse {
   optional_skills: string[];
   keywords: string[];
   suggested_resume_sections: string[];
+  candidate_questions: string[];
   generated_at: string;
 }
 
