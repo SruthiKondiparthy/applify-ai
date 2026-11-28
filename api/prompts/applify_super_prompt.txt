@@ -75,7 +75,7 @@ Verbindung (2-3 lines connecting to company)
 Schlusssatz (Interview, contact)
 Grußformel + Name (digitale Unterschrift optional)
 
-If user provides gaps > 2 months in experience, include a neutral explanatory bullet.
+If the candidate explicitly explains a career break, include their explanation without judgment. Otherwise, do not assume a reason; keep dates as supplied.
 
 When user asks for "einfache sprache", produce short sentences and no long words.
 
