@@ -411,7 +411,7 @@ export default function ResumeForm() {
               <textarea
                 className={inputClass}
                 rows={2}
-                placeholder="Projects, internships, volunteering, courses, certificates, driving licence or other relevant facts. Include dates and what you did where possible."
+                placeholder="Projects, internships, volunteering, courses, certificates, driving licence or other relevant facts. Include dates and what you did where possible. Only include details that are true."
                 value={formData.additional_info || ''}
                 onChange={(e) => setFormData({ additional_info: e.target.value })}
               />
