@@ -39,6 +39,7 @@ export interface CandidateInput {
   education?: EducationItem[];
   languages?: LanguageItem[];
   additional_info?: string;
+  relevant_examples?: string;
   job_description: string;
   include_simple_version?: boolean;
   want_pdf?: boolean;
