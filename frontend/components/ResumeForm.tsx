@@ -105,13 +105,16 @@ export default function ResumeForm({ candidateQuestions = [] }: { candidateQuest
         <dl className="space-y-3 text-sm">
           <div><dt className="text-slate-400">Name</dt><dd className="text-white">{formData.name}</dd></div>
           <div><dt className="text-slate-400">Contact</dt><dd className="text-white">{[formData.email, formData.phone, formData.address].filter(Boolean).join(' · ') || 'None added'}</dd></div>
+          <div><dt className="text-slate-400">Birth details</dt><dd className="text-white">{[formData.birth_date, formData.birth_place].filter(Boolean).join(' · ') || 'None added'}</dd></div>
           <div><dt className="text-slate-400">Profile</dt><dd className="text-white whitespace-pre-wrap">{formData.summary || 'None added'}</dd></div>
           <div><dt className="text-slate-400">Education</dt><dd className="text-white">{(formData.education || []).length ? formData.education?.map((item) => [item.degree, item.institution, item.start_date, item.end_date, item.note].filter(Boolean).join(' — ')).join('; ') : 'None added'}</dd></div>
           <div><dt className="text-slate-400">Work experience</dt><dd className="text-white">{(formData.experience || []).length ? formData.experience?.map((item) => [item.job_title, item.company, item.start_date, item.end_date, item.responsibilities?.join(', ')].filter(Boolean).join(' — ')).join('; ') : 'None added'}</dd></div>
           <div><dt className="text-slate-400">Skills</dt><dd className="text-white">{formData.skills?.join(', ') || 'None added'}</dd></div>
+          <div><dt className="text-slate-400">Interests</dt><dd className="text-white">{formData.interests?.join(', ') || 'None added'}</dd></div>
           <div><dt className="text-slate-400">Languages</dt><dd className="text-white">{formData.languages?.map((item) => [item.language, item.level].filter(Boolean).join(' — ')).join('; ') || 'None added'}</dd></div>
           <div><dt className="text-slate-400">Examples for this job</dt><dd className="text-white whitespace-pre-wrap">{formData.relevant_examples || 'None added'}</dd></div>
           <div><dt className="text-slate-400">Other relevant details</dt><dd className="text-white whitespace-pre-wrap">{formData.additional_info || 'None added'}</dd></div>
+          <div><dt className="text-slate-400">Job description</dt><dd className="text-white whitespace-pre-wrap max-h-40 overflow-y-auto">{formData.job_description || 'None added'}</dd></div>
         </dl>
         <div className="flex flex-col sm:flex-row gap-3 mt-6">
           <button type="button" onClick={() => setShowReview(false)} className="px-4 py-2 rounded-lg border border-slate-600 text-white">Edit details</button>
