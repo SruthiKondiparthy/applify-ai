@@ -195,8 +195,8 @@ export default function Generator() {
             className={`p-4 rounded-xl border text-left ${mode === 'no_resume' ? 'border-indigo-300 bg-indigo-500/20' : 'border-slate-600 bg-slate-900/50'}`}
             onClick={() => setMode('no_resume')}
           >
-            <h2 className="font-semibold text-white">I do not have a resume</h2>
-            <p className="text-sm text-slate-200 mt-1">Extract requirements from JD first, then create resume from scratch.</p>
+            <h2 className="font-semibold text-white">I want to create a CV from scratch</h2>
+            <p className="text-sm text-slate-200 mt-1">No paid work experience yet? Add your education, skills, languages, projects, training or volunteering.</p>
           </button>
         </div>
 
@@ -255,7 +255,7 @@ export default function Generator() {
               disabled={isAnalyzing}
               className="bg-gradient-to-r from-orange-500 via-pink-500 to-indigo-500 px-5 py-2 rounded-lg font-semibold"
             >
-              {isAnalyzing ? 'Extracting...' : 'Extract JD Requirements'}
+              {isAnalyzing ? 'Extracting...' : 'Analyze Job Description'}
             </button>
           </div>
         )}
