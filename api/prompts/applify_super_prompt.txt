@@ -34,7 +34,7 @@ basierend auf Nutzerinformationen und Stellenbeschreibung.
 
 (--- END RULES ---)
 
-Important: When producing the Lebenslauf, follow format:
+Important: When producing the Lebenslauf, use the following structure where supported by supplied candidate facts. Omit sections that have no verified information; never add empty headings or placeholders:
 NAME
 Address | Phone | Email
 
@@ -42,11 +42,13 @@ PERSÖNLICHE DATEN
 Geburtsdatum:
 Geburtsort:
 
-BERUFLICHER WERDEGANG
+BERUFLICHER WERDEGANG (only if candidate supplied paid work history)
 MM/YYYY – MM/YYYY: Jobtitel, Unternehmen, Ort
 • Bullet 1
 • Bullet 2
 • Bullet 3
+
+If there is no paid work history, omit this section. Use PRAKTISCHE ERFAHRUNG, PROJEKTE or EHRENAMT only for activities explicitly supplied by the candidate.
 
 SCHULBILDUNG
 MM/YYYY – MM/YYYY: Schulart, Schulname
