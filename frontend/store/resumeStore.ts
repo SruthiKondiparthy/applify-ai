@@ -44,6 +44,7 @@ const defaultFormData: CandidateInput = {
   education: [],
   languages: [],
   additional_info: '',
+  relevant_examples: '',
   job_description: '',
   include_simple_version: false,
   want_pdf: false,

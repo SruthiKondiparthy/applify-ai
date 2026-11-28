@@ -55,7 +55,8 @@ function localExtractJDRequirements(jobDescription: string) {
     must_have_skills: mustHave.length ? mustHave : keywords.slice(0, 6),
     optional_skills: keywords.slice(6, 10),
     keywords,
-    suggested_resume_sections: ['Summary', 'Key Skills', 'Experience', 'Projects', 'Education'],
+    suggested_resume_sections: ['Summary', 'Key Skills', 'Projects', 'Education'],
+    candidate_questions: (mustHave.length ? mustHave : keywords.slice(0, 4)).slice(0, 4).map((skill) => `Have you used ${skill} in a course, project, internship, volunteering or personal project? What did you do?`),
     generated_at: new Date().toISOString(),
     fallback_mode: true,
   };
@@ -195,8 +196,8 @@ export default function Generator() {
             className={`p-4 rounded-xl border text-left ${mode === 'no_resume' ? 'border-indigo-300 bg-indigo-500/20' : 'border-slate-600 bg-slate-900/50'}`}
             onClick={() => setMode('no_resume')}
           >
-            <h2 className="font-semibold text-white">I do not have a resume</h2>
-            <p className="text-sm text-slate-200 mt-1">Extract requirements from JD first, then create resume from scratch.</p>
+            <h2 className="font-semibold text-white">I want to create a CV from scratch</h2>
+            <p className="text-sm text-slate-200 mt-1">No paid work experience yet? Add your education, skills, languages, projects, training or volunteering.</p>
           </button>
         </div>
 
@@ -255,7 +256,7 @@ export default function Generator() {
               disabled={isAnalyzing}
               className="bg-gradient-to-r from-orange-500 via-pink-500 to-indigo-500 px-5 py-2 rounded-lg font-semibold"
             >
-              {isAnalyzing ? 'Extracting...' : 'Extract JD Requirements'}
+              {isAnalyzing ? 'Extracting...' : 'Analyze Job Description'}
             </button>
           </div>
         )}
@@ -289,6 +290,7 @@ export default function Generator() {
             <ListSection title="Must-Have Skills" items={jdRequirements.must_have_skills || []} />
             <ListSection title="Optional Skills" items={jdRequirements.optional_skills || []} />
             <ListSection title="Keywords" items={jdRequirements.keywords || []} />
+            <ListSection title="Questions to help you find relevant examples" items={jdRequirements.candidate_questions || []} />
             <ListSection title="Suggested Resume Sections" items={jdRequirements.suggested_resume_sections || []} />
             <button className="bg-indigo-500 px-4 py-2 rounded-lg" onClick={() => setShowBuilder(true)}>
               Yes, Continue to Create Resume
@@ -299,7 +301,7 @@ export default function Generator() {
         {showBuilder && (
           <div className="flex flex-col lg:flex-row gap-8">
             <div className="lg:w-1/2 xl:w-2/5">
-              <ResumeForm />
+              <ResumeForm candidateQuestions={jdRequirements?.candidate_questions || []} />
             </div>
             <div className="lg:w-1/2 xl:w-3/5">
               {result ? (

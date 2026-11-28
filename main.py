@@ -54,7 +54,11 @@ def _local_extract_jd_requirements(job_description: str) -> Dict[str, Any]:
         "must_have_skills": must_have or keywords[:6],
         "optional_skills": keywords[6:10],
         "keywords": keywords,
-        "suggested_resume_sections": ["Summary", "Skills", "Experience", "Projects", "Education"],
+        "suggested_resume_sections": ["Summary", "Skills", "Projects", "Education"],
+        "candidate_questions": [
+            f"Have you used {skill} in a course, project, internship, volunteering or personal project? What did you do?"
+            for skill in (must_have or keywords[:4])[:4]
+        ],
         "fallback_mode": True,
     }
 
@@ -175,14 +179,18 @@ Return JSON only with this exact structure:
   "must_have_skills": ["..."],
   "optional_skills": ["..."],
   "keywords": ["..."],
-  "suggested_resume_sections": ["..."]
+  "suggested_resume_sections": ["..."],
+  "candidate_questions": ["..."]
 }}
+Create 3-5 short questions tied to this job description that help a candidate without paid work experience identify truthful evidence from education, coursework, projects, internships, volunteering or other practical activities. Ask for a concrete example and what the candidate personally did. Do not imply that the candidate has any particular skill or experience.
 
 JOB_DESCRIPTION:
 {job_description}
 """
     try:
         result = ai.ask_for_json(prompt)
+        if not isinstance(result.get("candidate_questions"), list):
+            result["candidate_questions"] = []
         result["generated_at"] = datetime.utcnow().isoformat() + "Z"
         return result
     except Exception:
