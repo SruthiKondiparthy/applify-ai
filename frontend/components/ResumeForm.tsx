@@ -35,11 +35,12 @@ function SectionHeader({
   );
 }
 
-export default function ResumeForm() {
+export default function ResumeForm({ candidateQuestions = [] }: { candidateQuestions?: string[] }) {
   const { formData, setFormData, addExperience, removeExperience, updateExperience,
     addEducation, removeEducation, updateEducation, addLanguage, removeLanguage, updateLanguage,
     setResult, setLoading, setError, isLoading } = useResumeStore();
 
+  const [showReview, setShowReview] = useState(false);
   const [sections, setSections] = useState({
     personal: true,
     experience: true,
@@ -56,13 +57,16 @@ export default function ResumeForm() {
   const [skillsInput, setSkillsInput] = useState(formData.skills?.join(', ') || '');
   const [interestsInput, setInterestsInput] = useState(formData.interests?.join(', ') || '');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.job_description) {
       toast.error('Please fill in Name, Email, and Job Description.');
       return;
     }
+    setShowReview(true);
+  };
 
+  const handleGenerate = async () => {
     setLoading(true);
     setError(null);
     try {
@@ -74,6 +78,7 @@ export default function ResumeForm() {
         cv_simple: response.cv_simple,
         cover_letter_simple: response.cover_letter_simple,
       });
+      setShowReview(false);
       toast.success('Documents generated successfully!');
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to generate documents.';
@@ -93,6 +98,27 @@ export default function ResumeForm() {
   const emptyLanguage: LanguageItem = { language: '', level: '' };
 
   return (
+    showReview ? (
+      <div className={sectionClass}>
+        <h3 className="text-lg font-semibold text-white mb-2">Review your details</h3>
+        <p className="text-sm text-slate-300 mb-4">Check these facts before generating. The job ad is used to tailor the wording; it is not evidence of your skills or experience.</p>
+        <dl className="space-y-3 text-sm">
+          <div><dt className="text-slate-400">Name</dt><dd className="text-white">{formData.name}</dd></div>
+          <div><dt className="text-slate-400">Email</dt><dd className="text-white">{formData.email}</dd></div>
+          <div><dt className="text-slate-400">Education</dt><dd className="text-white">{(formData.education || []).length ? formData.education?.map((item) => [item.degree, item.institution, item.start_date, item.end_date].filter(Boolean).join(' — ')).join('; ') : 'None added'}</dd></div>
+          <div><dt className="text-slate-400">Work experience</dt><dd className="text-white">{(formData.experience || []).length ? `${formData.experience?.length} item(s) added` : 'None added'}</dd></div>
+          <div><dt className="text-slate-400">Skills</dt><dd className="text-white">{formData.skills?.join(', ') || 'None added'}</dd></div>
+          <div><dt className="text-slate-400">Languages</dt><dd className="text-white">{formData.languages?.map((item) => [item.language, item.level].filter(Boolean).join(' — ')).join('; ') || 'None added'}</dd></div>
+          <div><dt className="text-slate-400">Examples for this job</dt><dd className="text-white whitespace-pre-wrap">{formData.relevant_examples || 'None added'}</dd></div>
+        </dl>
+        <div className="flex flex-col sm:flex-row gap-3 mt-6">
+          <button type="button" onClick={() => setShowReview(false)} className="px-4 py-2 rounded-lg border border-slate-600 text-white">Edit details</button>
+          <button type="button" onClick={handleGenerate} disabled={isLoading} className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold disabled:opacity-60">
+            {isLoading ? 'Generating...' : 'Confirm and Generate'}
+          </button>
+        </div>
+      </div>
+    ) : (
     <form onSubmit={handleSubmit} className="space-y-0">
       {/* Personal Information */}
       <div className={sectionClass}>
@@ -406,15 +432,36 @@ export default function ResumeForm() {
                 }}
               />
             </div>
-            <div className="md:col-span-2">
-              <label className={labelClass}>Projects, Training & Other Relevant Information (optional)</label>
-              <textarea
-                className={inputClass}
-                rows={2}
-                placeholder="Projects, internships, volunteering, courses, certificates, driving licence or other relevant facts. Include dates and what you did where possible. Only include details that are true."
-                value={formData.additional_info || ''}
-                onChange={(e) => setFormData({ additional_info: e.target.value })}
-              />
+            <div className="md:col-span-2 space-y-3">
+              {candidateQuestions.length > 0 && (
+                <div className="rounded-lg border border-indigo-400/30 bg-indigo-500/10 p-4">
+                  <p className="text-sm font-medium text-white mb-2">Questions to help you find relevant examples</p>
+                  <ul className="list-disc pl-5 text-sm text-slate-300 space-y-1">
+                    {candidateQuestions.map((question, index) => <li key={index}>{question}</li>)}
+                  </ul>
+                  <p className="text-xs text-slate-400 mt-2">Answer only what applies to you. It is fine to leave this blank.</p>
+                </div>
+              )}
+              <div>
+                <label className={labelClass}>Examples relevant to this job (optional)</label>
+                <textarea
+                  className={inputClass}
+                  rows={4}
+                  placeholder="Describe only real examples from your studies, projects, training, internships or volunteering. Include what you did and what you learned."
+                  value={formData.relevant_examples || ''}
+                  onChange={(e) => setFormData({ relevant_examples: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className={labelClass}>Projects, Training & Other Relevant Information (optional)</label>
+                <textarea
+                  className={inputClass}
+                  rows={2}
+                  placeholder="Projects, internships, volunteering, courses, certificates, driving licence or other relevant facts. Include dates and what you did where possible. Only include details that are true."
+                  value={formData.additional_info || ''}
+                  onChange={(e) => setFormData({ additional_info: e.target.value })}
+                />
+              </div>
             </div>
           </div>
         )}
@@ -527,5 +574,6 @@ export default function ResumeForm() {
         )}
       </button>
     </form>
+    )
   );
 }
