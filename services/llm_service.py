@@ -1,87 +1,62 @@
-import google.generativeai as genai
-from openai import OpenAI
 import os
+from typing import Any
+
 from dotenv import load_dotenv
+from mistralai.client import Mistral
 
 load_dotenv()
 
-GEMINI_KEY = os.getenv("GEMINI_API_KEY")
-DEEPSEEK_KEY = os.getenv("DEEPSEEK_API_KEY")
-OPENAI_KEY = os.getenv("OPENAI_API_KEY")
-
-# Configure Gemini
-if GEMINI_KEY:
-    genai.configure(api_key=GEMINI_KEY)
+MISTRAL_API_KEY = os.getenv("MISTRAL_API_KEY")
+MISTRAL_MODEL = os.getenv("MISTRAL_MODEL", "mistral-small-4-0-26-03")
 
 
-# ----------------------------------------------------
-# GEMINI (primary)
-# ----------------------------------------------------
-def call_gemini(prompt: str):
+def _content_as_text(content: Any) -> str:
+    """Normalize Mistral's text or chunked message content to plain text."""
+    if isinstance(content, str):
+        return content.strip()
+
+    if isinstance(content, list):
+        chunks = []
+        for item in content:
+            if isinstance(item, dict):
+                item_type = item.get("type")
+                text = item.get("text")
+            else:
+                item_type = getattr(item, "type", None)
+                text = getattr(item, "text", None)
+
+            if text and item_type in (None, "text"):
+                chunks.append(str(text))
+
+        return "".join(chunks).strip()
+
+    return ""
+
+
+def mistral_llm(prompt: str) -> str:
+    """Generate a JSON response using Mistral Small 4 in the EU region."""
+    if not MISTRAL_API_KEY:
+        raise RuntimeError("MISTRAL_API_KEY is not configured.")
+
     try:
-        model = genai.GenerativeModel("gemini-2.0-flash")
-        response = model.generate_content(prompt)
-        return response.text
-    except Exception as e:
-        print("[Gemini failed]:", e)
-        return None
+        with Mistral(api_key=MISTRAL_API_KEY, server="eu") as client:
+            response = client.chat.complete(
+                model=MISTRAL_MODEL,
+                messages=[{"role": "user", "content": prompt}],
+                response_format={"type": "json_object"},
+            )
+    except Exception as exc:
+        # Do not log prompts, candidate details, API keys, or provider error bodies.
+        print(f"[Mistral failed]: {type(exc).__name__}")
+        raise RuntimeError(
+            "Mistral request failed. Check the API key, model, quota, and service status."
+        ) from exc
 
+    if not response.choices:
+        raise RuntimeError("Mistral returned no completion choices.")
 
-# ----------------------------------------------------
-# DEEPSEEK (fallback #1)
-# ----------------------------------------------------
-def call_deepseek(prompt: str):
-    try:
-        client = OpenAI(
-            api_key=DEEPSEEK_KEY,
-            base_url="https://api.deepseek.com"
-        )
-        res = client.chat.completions.create(
-            model="deepseek-chat",
-            messages=[{"role": "user", "content": prompt}]
-        )
-        return res.choices[0].message.content
-    except Exception as e:
-        print("[DeepSeek failed]:", e)
-        return None
+    content = _content_as_text(response.choices[0].message.content)
+    if not content:
+        raise RuntimeError("Mistral returned an empty text response.")
 
-
-# ----------------------------------------------------
-# OPENAI (fallback #2)
-# ----------------------------------------------------
-def call_openai(prompt: str):
-    try:
-        client = OpenAI(api_key=OPENAI_KEY)
-        res = client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=[{"role": "user", "content": prompt}]
-        )
-        return res.choices[0].message.content
-    except Exception as e:
-        print("[OpenAI failed]:", e)
-        return None
-
-
-# ----------------------------------------------------
-# MASTER fallback engine
-# ----------------------------------------------------
-def hybrid_llm(prompt: str):
-    # Try Gemini
-    if GEMINI_KEY:
-        response = call_gemini(prompt)
-        if response:
-            return response
-
-    # Then DeepSeek
-    if DEEPSEEK_KEY:
-        response = call_deepseek(prompt)
-        if response:
-            return response
-
-    # Then OpenAI
-    if OPENAI_KEY:
-        response = call_openai(prompt)
-        if response:
-            return response
-
-    raise Exception("All LLM providers failed, check API keys or quota.")
+    return content

@@ -7,9 +7,8 @@ python-dotenv==1.0.1
 # --- Streamlit Frontend ---
 streamlit==1.36.0
 
-# --- LLM Providers ---
-openai==1.50.0               # used for DeepSeek + OpenAI fallback
-google-generativeai==0.7.2   # Gemini API
+# --- LLM Provider ---
+mistralai==3.1.0
 
 # --- Utils & Templates ---
 jinja2==3.1.3

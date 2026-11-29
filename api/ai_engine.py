@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from services.llm_service import hybrid_llm
+from services.llm_service import mistral_llm
 
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "applify_super_prompt.txt"
 
@@ -36,7 +36,7 @@ class AIEngine:
 
     def ask_for_json(self, prompt: str) -> Dict[str, Any]:
         try:
-            raw_output = hybrid_llm(prompt)
+            raw_output = mistral_llm(prompt)
         except Exception as e:
             raise RuntimeError(f"LLM engine error: {str(e)}")
 

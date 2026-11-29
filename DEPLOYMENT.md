@@ -16,11 +16,12 @@ This project uses separate hosting for each part of the demo:
    ```
 
 4. Add service variables:
-   - One provider key you intend to use, such as `DEEPSEEK_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_API_KEY`.
+   - `MISTRAL_API_KEY`: secret API key from Mistral.
+   - `MISTRAL_MODEL=mistral-small-4-0-26-03` (optional; this is the default).
    - `CORS_ORIGINS`: the exact Vercel frontend origin, with no trailing slash. Multiple origins may be comma-separated.
    - `PYTHONUNBUFFERED=1` (optional, useful for logs).
 
-   Railway supplies `PORT`; do not hard-code it. The current LLM service tries configured keys in this order: Gemini, DeepSeek, then OpenAI. Configure only the provider key(s) you want available, because a fallback provider may incur separate charges. `APPLIFY_MODEL` is not currently used by the backend.
+   The backend uses Mistral Small 4 through the EU regional endpoint. It does not fall back to a different provider if Mistral is unavailable.
 
 5. Deploy the service, then create its public domain under **Settings → Networking → Public Networking**.
 
@@ -43,7 +44,8 @@ Apply it to the Production environment (and Preview if needed), then redeploy th
 
 - Railway resource usage is billed separately from the LLM provider. Configure a usage alert and a hard usage limit in Railway; reaching the hard limit takes workloads offline.
 - This demo has no user authentication or API rate limiting. Anyone who can reach the backend can call its generation endpoints and use the configured AI provider quota.
-- Candidate details and job descriptions are sent to the configured external AI provider. This app does not store them on its server or browser storage, but the provider's own data practices apply. Use synthetic data until you have reviewed the provider and privacy requirements.
+- Candidate details and job descriptions are sent to Mistral's EU inference endpoint for generation. Mistral says EU regional inference is processed in EU/EFTA data centers; account and billing metadata may still be handled outside the region. Review Mistral's current terms and privacy requirements before using real applicant data.
+- The app does not store candidate information on its server or in browser storage. Use synthetic data until the privacy requirements for your intended launch have been reviewed.
 
 ## CI/CD
 
