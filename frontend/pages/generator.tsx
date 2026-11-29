@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import { useState } from 'react';
-import { Check, Copy, FileText, Info, Mail, Upload } from 'lucide-react';
+import { Check, Copy, Download, FileText, Info, Mail, Upload } from 'lucide-react';
 import toast from 'react-hot-toast';
 import axios from 'axios';
 import ResumeForm from '../components/ResumeForm';
@@ -60,6 +60,20 @@ function localExtractJDRequirements(jobDescription: string) {
     generated_at: new Date().toISOString(),
     fallback_mode: true,
   };
+}
+
+function downloadBase64File(base64: string, filename: string, mimeType: string) {
+  const binary = window.atob(base64);
+  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+  const blob = new Blob([bytes], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function CopyButton({ text }: { text: string }) {
@@ -307,8 +321,29 @@ export default function Generator() {
               {result ? (
                 <div className="animate-fadeIn">
                   <h2 className="text-xl font-semibold text-white mb-4">Generated Documents</h2>
+                  {(result.pdf_base64 || result.docx_base64 || result.pdf_error || result.docx_error) && (
+                    <div className="bg-slate-900/60 border border-emerald-400/30 rounded-xl p-4 mb-4">
+                      <h3 className="text-sm font-semibold text-white mb-3">Download your application documents</h3>
+                      <div className="flex flex-wrap gap-3">
+                        {result.pdf_base64 && (
+                          <button type="button" onClick={() => downloadBase64File(result.pdf_base64!, 'Genr8CV-Bewerbungsunterlagen.pdf', 'application/pdf')} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500">
+                            <Download className="h-4 w-4" /> PDF
+                          </button>
+                        )}
+                        {result.docx_base64 && (
+                          <button type="button" onClick={() => downloadBase64File(result.docx_base64!, 'Genr8CV-Bewerbungsunterlagen.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">
+                            <Download className="h-4 w-4" /> Word
+                          </button>
+                        )}
+                      </div>
+                      {result.pdf_error && <p className="mt-3 text-xs text-amber-200">{result.pdf_error}</p>}
+                      {result.docx_error && <p className="mt-3 text-xs text-amber-200">{result.docx_error}</p>}
+                    </div>
+                  )}
                   <ResultSection title="Resume" icon={<FileText className="w-4 h-4 text-orange-300" />} content={result.cv_text} />
                   <ResultSection title="Cover Letter" icon={<Mail className="w-4 h-4 text-pink-300" />} content={result.cover_letter_text} />
+                  <ResultSection title="Resume — Simple Language" icon={<FileText className="w-4 h-4 text-orange-300" />} content={result.cv_simple || ''} />
+                  <ResultSection title="Cover Letter — Simple Language" icon={<Mail className="w-4 h-4 text-pink-300" />} content={result.cover_letter_simple || ''} />
                   <ResultSection title="Application Guidance" icon={<Info className="w-4 h-4 text-indigo-300" />} content={result.unterlagen_info} />
                 </div>
               ) : (
