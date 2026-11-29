@@ -77,6 +77,10 @@ export default function ResumeForm({ candidateQuestions = [] }: { candidateQuest
         unterlagen_info: response.unterlagen_info,
         cv_simple: response.cv_simple,
         cover_letter_simple: response.cover_letter_simple,
+        pdf_base64: response.pdf_base64,
+        docx_base64: response.docx_base64,
+        pdf_error: response.pdf_error,
+        docx_error: response.docx_error,
       });
       setShowReview(false);
       toast.success('Documents generated successfully!');
@@ -102,6 +106,7 @@ export default function ResumeForm({ candidateQuestions = [] }: { candidateQuest
       <div className={sectionClass}>
         <h3 className="text-lg font-semibold text-white mb-2">Review your details</h3>
         <p className="text-sm text-slate-300 mb-4">Check these facts before generating. The job ad is used to tailor the wording; it is not evidence of your skills or experience.</p>
+        <p className="text-xs text-amber-200 mb-4">For this demo, your details and job description are sent to the configured AI provider. Genr8CV does not save them on its server or in browser storage. The provider&apos;s own data practices apply; use sample details until you have reviewed them.</p>
         <dl className="space-y-3 text-sm">
           <div><dt className="text-slate-400">Name</dt><dd className="text-white">{formData.name}</dd></div>
           <div><dt className="text-slate-400">Contact</dt><dd className="text-white">{[formData.email, formData.phone, formData.address].filter(Boolean).join(' · ') || 'None added'}</dd></div>
@@ -554,7 +559,7 @@ export default function ResumeForm({ candidateQuestions = [] }: { candidateQuest
                   checked={formData.want_pdf || false}
                   onChange={(e) => setFormData({ want_pdf: e.target.checked })}
                 />
-                <span className="text-sm text-slate-300">Generate PDF</span>
+                <span className="text-sm text-slate-300">Create downloadable PDF and Word files</span>
               </label>
             </div>
           </div>

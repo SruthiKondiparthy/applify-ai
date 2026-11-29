@@ -1,6 +1,16 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+
 import type { CandidateInput, ExperienceItem, EducationItem, LanguageItem } from '../services/api';
+
+// Remove data saved by earlier demo versions. Candidate details and generated documents
+// should not remain in browser localStorage.
+if (typeof window !== 'undefined') {
+  try {
+    window.localStorage.removeItem('genr8cv-resume-store');
+  } catch {
+    // Storage may be unavailable in private browsing or restricted browser contexts.
+  }
+}
 
 interface ResumeState {
   formData: CandidateInput;
@@ -10,6 +20,10 @@ interface ResumeState {
     unterlagen_info: string;
     cv_simple?: string;
     cover_letter_simple?: string;
+    pdf_base64?: string;
+    docx_base64?: string;
+    pdf_error?: string;
+    docx_error?: string;
   } | null;
   isLoading: boolean;
   error: string | null;
@@ -50,9 +64,7 @@ const defaultFormData: CandidateInput = {
   want_pdf: false,
 };
 
-export const useResumeStore = create<ResumeState>()(
-  persist(
-    (set) => ({
+export const useResumeStore = create<ResumeState>()((set) => ({
       formData: defaultFormData,
       result: null,
       isLoading: false,
@@ -137,9 +149,5 @@ export const useResumeStore = create<ResumeState>()(
       setLoading: (isLoading) => set({ isLoading }),
       setError: (error) => set({ error }),
       reset: () => set({ formData: defaultFormData, result: null, error: null }),
-    }),
-    {
-      name: 'genr8cv-resume-store',
-    }
-  )
+    })
 );

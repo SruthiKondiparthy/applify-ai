@@ -1,4 +1,4 @@
-name: Backend CI/CD
+name: Backend CI
 
 on:
   push:
@@ -48,12 +48,4 @@ jobs:
         docker build -t applify-backend -f Dockerfile.backend .
         docker build -t applify-ui -f Dockerfile.ui .
 
-    - name: Deploy to Vercel
-      if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && github.event_name == 'push'
-      run: |
-        npm install --global vercel@latest
-        vercel deploy --prod --token=${{ secrets.VERCEL_TOKEN }}
-      env:
-        VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-        VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 

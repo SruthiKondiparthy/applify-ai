@@ -53,6 +53,8 @@ export interface GenerateResumeResponse {
   cover_letter_simple?: string;
   pdf_base64?: string;
   docx_base64?: string;
+  pdf_error?: string;
+  docx_error?: string;
   generated_at: string;
 }
 
