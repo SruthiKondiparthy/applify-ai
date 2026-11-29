@@ -40,7 +40,7 @@ def call_deepseek(prompt: str):
             model="deepseek-chat",
             messages=[{"role": "user", "content": prompt}]
         )
-        return res.choices[0].message["content"]
+        return res.choices[0].message.content
     except Exception as e:
         print("[DeepSeek failed]:", e)
         return None
@@ -56,7 +56,7 @@ def call_openai(prompt: str):
             model="gpt-4o-mini",
             messages=[{"role": "user", "content": prompt}]
         )
-        return res.choices[0].message["content"]
+        return res.choices[0].message.content
     except Exception as e:
         print("[OpenAI failed]:", e)
         return None
