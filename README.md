@@ -1,6 +1,6 @@
 # 🇩🇪 Applify — AI-Powered German CV & Cover Letter Generator
 
-Applify is a full-stack AI application that generates **German-formatted CVs (Lebenslauf)**, **Anschreiben (Cover Letters)**, and **Bewerbungsunterlagen guidance** based on official rules from **Bundesagentur für Arbeit (arbeitsagentur.de)**. The backend is powered by **Python/FastAPI** with **DeepSeek/Ollama LLMs**, and the frontend is a modern **Next.js (React)** app deployed on **Vercel**.
+Applify is a full-stack AI application that generates **German-formatted CVs (Lebenslauf)**, **Anschreiben (Cover Letters)**, and **Bewerbungsunterlagen guidance** based on official rules from **Bundesagentur für Arbeit (arbeitsagentur.de)**. The backend is powered by **Python/FastAPI** with **Mistral Small 4 through Mistral's EU inference endpoint**, and the frontend is a modern **Next.js (React)** app deployed on **Vercel**.
 
 The user can:
 - Upload an existing resume or manually enter details
@@ -41,9 +41,9 @@ Based on Arbeitsagentur rules:
 - CV + Cover Letter + Zeugnisse
 - Optional components (Deckblatt, Motivationsschreiben, Anlagenverzeichnis)
 
-### ✔ **4. DeepSeek / Ollama / Local LLM Support**
-- No OpenAI billing needed
-- Fully works offline with supported models
+### ✔ **4. Mistral Small 4 with EU inference**
+- Uses Mistral Small 4 through the EU API endpoint
+- AI generation requires a Mistral API key and an internet connection
 
 ### ✔ **5. Full Backend API**
 - REST endpoint `/generate-resume`
@@ -62,7 +62,7 @@ Based on Arbeitsagentur rules:
 ### **Backend**
 - 🐍 Python 3.12+
 - ⚡ FastAPI
-- 🧠 DeepSeek / Ollama (or OpenAI if available)
+- 🧠 Mistral Small 4 via the EU API endpoint
 - 📝 Jinja2 templates
 - 📄 python-docx, ReportLab for PDF
 - 🚀 Uvicorn
@@ -154,7 +154,7 @@ pip install -r requirements.txt
 
 # Configure environment variables
 cp .env.example .env
-# Edit .env and fill in your API keys (see Environment Variables section)
+# Edit .env and set MISTRAL_API_KEY (see Environment Variables section)
 ```
 
 ### **3. Frontend setup**
@@ -238,9 +238,8 @@ Click **"Deploy"**. Vercel will build and publish the app. Your frontend will be
 
 | Variable | Required | Description |
 |---|---|---|
-| `APPLIFY_MODEL` | ✅ | LLM to use: `deepseek` or `openai` |
-| `DEEPSEEK_API_KEY` | ✅ | DeepSeek API key |
-| `OPENAI_API_KEY` | ❌ | Optional OpenAI API key |
+| `MISTRAL_API_KEY` | ✅ | Mistral API key used by the backend |
+| `MISTRAL_MODEL` | ❌ | Mistral model ID (defaults to `mistral-small-4-0-26-03`) |
 | `PORT` | ❌ | Server port (default: `8000`) |
 | `PYTHONUNBUFFERED` | ❌ | Set to `1` for unbuffered output |
 | `CORS_ORIGINS` | ❌ | Allowed CORS origins (e.g., `https://applify-ai.vercel.app`) |

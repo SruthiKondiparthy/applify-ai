@@ -1,15 +1,14 @@
 # --- Core Backend ---
 fastapi==0.115.0
 uvicorn==0.30.6
-pydantic==2.7.4
+pydantic==2.11.2
 python-dotenv==1.0.1
 
 # --- Streamlit Frontend ---
 streamlit==1.36.0
 
-# --- LLM Providers ---
-openai==1.50.0               # used for DeepSeek + OpenAI fallback
-google-generativeai==0.7.2   # Gemini API
+# --- LLM Provider ---
+mistralai==3.1.0
 
 # --- Utils & Templates ---
 jinja2==3.1.3
@@ -24,8 +23,9 @@ fpdf==1.7.2
 # --- File Handling ---
 python-multipart==0.0.9
 
-# --- CORS ---
+# --- CORS and API test client ---
 starlette==0.37.2
+httpx==0.27.2
 
 # --- Optional (if you use any logging or retry logic) ---
 tenacity==8.5.0
