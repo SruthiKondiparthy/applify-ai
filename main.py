@@ -17,11 +17,16 @@ load_dotenv()
 
 app = FastAPI(title="Genr8CV Backend", version="1.1")
 
+def _configured_cors_origins() -> list[str]:
+    configured = os.getenv("CORS_ORIGINS", "http://localhost:3000")
+    return [origin.strip().rstrip("/") for origin in configured.split(",") if origin.strip()]
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=_configured_cors_origins(),
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
 
@@ -87,6 +92,12 @@ async def _extract_job_description(request: Request) -> str:
             '{"job_description": "..."}'
         ),
     )
+@app.get("/health")
+async def health():
+    """Lightweight health check for deployment monitors."""
+    return {"status": "ok"}
+
+
 @app.post("/generate-resume", response_model=Dict[str, Any])
 async def generate_resume(candidate: CandidateInput):
     payload = candidate.model_dump() if hasattr(candidate, "model_dump") else candidate.dict()
@@ -119,21 +130,26 @@ async def generate_resume(candidate: CandidateInput):
     }
 
     if candidate.want_pdf:
+        import base64
+
+        document_text = cv_text + "\n\n" + cover_letter_text
         try:
             pdf_bytes = create_pdf_from_text(
-                f"Lebenslauf - {candidate.name}",
-                cv_text + "\n\n" + cover_letter_text,
+                f"Bewerbungsunterlagen - {candidate.name}",
+                document_text,
             )
-            docx_bytes = create_docx_from_text(
-                f"Lebenslauf - {candidate.name}",
-                cv_text + "\n\n" + cover_letter_text,
-            )
-            import base64
-
             response["pdf_base64"] = base64.b64encode(pdf_bytes).decode("utf-8")
+        except Exception:
+            response["pdf_error"] = "The PDF could not be created. You can still download the Word document."
+
+        try:
+            docx_bytes = create_docx_from_text(
+                f"Bewerbungsunterlagen - {candidate.name}",
+                document_text,
+            )
             response["docx_base64"] = base64.b64encode(docx_bytes).decode("utf-8")
-        except Exception as e:
-            response["pdf_error"] = str(e)
+        except Exception:
+            response["docx_error"] = "The Word document could not be created."
 
     return response
 
