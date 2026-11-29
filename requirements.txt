@@ -23,8 +23,9 @@ fpdf==1.7.2
 # --- File Handling ---
 python-multipart==0.0.9
 
-# --- CORS ---
+# --- CORS and API test client ---
 starlette==0.37.2
+httpx==0.27.2
 
 # --- Optional (if you use any logging or retry logic) ---
 tenacity==8.5.0
